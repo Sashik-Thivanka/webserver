@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 - Internal Server Error | Secure C Web Server</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-bg: #211832;
+            --card-bg: #211832;
+            --purple-primary: #6366f1;
+            --purple-light: #8b5cf6;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --border-color: rgba(139, 92, 246, 0.2);
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .scene {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1.5rem;
+        }
+
+        .backplate {
+            position: relative;
+            width: min(1100px, 92vw);
+            padding: 4rem 3rem;
+            border-radius: 28px;
+            background: rgba(17, 12, 32, 0.7);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            box-shadow: 0 30px 80px rgba(10, 6, 20, 0.45);
+            overflow: hidden;
+        }
+
+        .giant-four {
+            position: absolute;
+            font-family: 'Bebas Neue', 'DM Sans', sans-serif;
+            font-size: clamp(12rem, 34vw, 24rem);
+            line-height: 2;
+           background: linear-gradient(135deg, #fff 0%, var(--purple-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 6px;
+            user-select: none;
+        }
+
+        .giant-left {
+            left: 22%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .giant-right {
+            right: 22%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .accent-arrow {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            color: var(--purple-light);
+            opacity: 0.85;
+        }
+
+        .arrow-top {
+            top: 16%;
+            left: 16%;
+            transform: rotate(180deg);
+        }
+
+        .arrow-bottom {
+            bottom: 16%;
+            right: 16%;
+        }
+
+        .error-card {
+            position: relative;
+            z-index: 1;
+            width: min(200px, 72%);
+            margin: 0 auto;
+            background: linear-gradient(135deg, #fff 0%, var(--purple-light) 100%);
+
+            border-radius: 84px;
+            padding: 2rem 2rem;
+            border: 1px solid rgba(139, 92, 246, 0.5);
+            box-shadow: 0 20px 40px rgba(8, 6, 16, 0.45);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .error-code {
+            font-family: 'Bebas Neue', 'DM Sans', sans-serif;
+            font-size: clamp(5rem, 12vw, 8rem);
+            font-weight: 700;
+            line-height: 1;
+            color: var(--dark-bg);
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .error-title {
+            font-size: clamp(1.2rem, 3.2vw, 1.9rem);
+            font-weight: 700;
+            margin-bottom: 0;
+            letter-spacing: -1px;
+            color: var(--dark-bg);
+            opacity: 0.9;
+        }
+
+        .error-description {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin: 3rem auto 0;
+            max-width: 520px;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .backplate {
+                padding: 2.5rem 1.25rem 3rem;
+                border-radius: 22px;
+            }
+
+            .accent-arrow {
+                width: 56px;
+                height: 56px;
+                opacity: 0.7;
+            }
+
+            .giant-four {
+                font-size: clamp(8rem, 60vw, 16rem);
+                line-height: 1.1;
+                opacity: 0.08;
+            }
+
+            .giant-left {
+                left: 8%;
+            }
+
+            .giant-right {
+                right: 8%;
+            }
+
+            .error-card {
+                width: min(240px, 85%);
+                padding: 1.6rem 1.5rem;
+                border-radius: 72px;
+            }
+
+            .error-code {
+                font-size: clamp(3.8rem, 18vw, 5.5rem);
+                letter-spacing: 4px;
+            }
+
+            .error-title {
+                font-size: clamp(1.05rem, 4.5vw, 1.4rem);
+            }
+
+            .error-description {
+                font-size: 0.95rem;
+                margin-top: 1.25rem;
+                padding: 0 0.25rem;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .giant-four {
+                font-size: clamp(7rem, 70vw, 13rem);
+            }
+
+            .accent-arrow {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="scene">
+        <section class="backplate" aria-label="500 Internal Server Error">
+            <div class="giant-four giant-left">5</div>
+            <div class="giant-four giant-right">0</div>
+
+            <svg class="accent-arrow arrow-top" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6H18V18H13V11H6V6Z" fill="currentColor"/>
+            </svg>
+            <svg class="accent-arrow arrow-bottom" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6H18V18H13V11H6V6Z" fill="currentColor"/>
+            </svg>
+
+            <div class="error-card">
+                <div class="error-code">500</div>
+                <h1 class="error-title">Internal Server Error</h1>
+            </div>
+            <p class="error-description">
+                Something went wrong on our end. Please try again later.
+            </p>
+        </section>
+    </main>
+</body>
+</html>

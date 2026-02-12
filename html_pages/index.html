@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure C Web Server</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-bg: #211832;
+            --card-bg: #211832;
+            --purple-primary: #6366f1;
+            --purple-light: #8b5cf6;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --border-color: rgba(139, 92, 246, 0.2);
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--dark-bg);
+            background-image:
+                radial-gradient(1200px 600px at 15% -10%, rgba(139, 92, 246, 0.25), transparent 55%),
+                radial-gradient(900px 500px at 85% 0%, rgba(99, 102, 241, 0.18), transparent 60%),
+                linear-gradient(160deg, #20172f 0%, #231a36 55%, #1e162b 100%),
+                url('assets/C-logopng.png');
+            background-position: center, center, center, center center;
+            background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+            background-size: auto, auto, auto, 400px;
+            background-attachment: fixed;
+            color: var(--text-primary);
+            line-height: 1.6;
+            opacity: 1;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('assets/C-logo.png');
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-size: 400px;
+            opacity: 0.2;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background:  var(--text-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 120px 2rem 4rem;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            letter-spacing: -1.5px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #fff 0%, var(--purple-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: rgba(77, 22, 88, 0.1);
+            border: 1px solid var(--purple-light);
+            border-radius: 50px;
+            color: var(--purple-light);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--purple-light);
+            border-radius: 50%;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .card:hover {
+            border-color: var(--purple-light);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--purple-light);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon img {
+            width: 24px;
+            height: 24px;
+            opacity: 1;
+            filter: brightness(0) invert(1);
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+        }
+
+        .card ul {
+            list-style: none;
+        }
+
+        .card li {
+            padding: 0.75rem 0;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card li:last-child {
+            border-bottom: none;
+        }
+
+        .card li strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        code {
+            background: rgba(99, 102, 241, 0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--purple-light);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .endpoints {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .endpoints h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .endpoint-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(99, 102, 241, 0.05);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .endpoint-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--purple-primary);
+        }
+
+        .endpoint-method {
+            background: var(--purple-primary);
+            color: white;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .endpoint-path {
+            font-family: 'Space Mono', monospace;
+            color: var(--purple-light);
+            flex: 1;
+        }
+
+        .endpoint-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 3rem 0 2rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 4rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .endpoint-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="logo">SecureServer</div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/health">Health</a></li>
+            <li><a href="#docs">Docs</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h1>
+                <span class="gradient-text">Lightweight Web Server</span><br>
+                built from scratch in C
+            </h1>
+            <p>Simple HTTP server implementation using low-level C socket programming and POSIX system calls.</p>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                Server Running Successfully
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-icon"><img src="assets/shield.svg" alt="Shield Icon"></div>
+                <h3>HTTP Protocol</h3>
+                <p>Implements HTTP/1.1 protocol with proper headers, status codes, and MIME type handling.</p>
+                <ul>
+                    <li><strong>Protocol:</strong> <span>HTTP/1.1</span></li>
+                    <li><strong>Port:</strong> <span>8080</span></li>
+                    <li><strong>Methods:</strong> <span>GET</span></li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-icon"><img src="assets/thunder.svg" alt="Thunder Icon"></div>
+                <h3>Socket Programming</h3>
+                <p>Direct TCP socket communication using Berkeley sockets API for network operations.</p>
+                <ul>
+                    <li><strong>Language:</strong> <span>Pure C</span></li>
+                    <li><strong>Sockets:</strong> <span>TCP/IPv4</span></li>
+                    <li><strong>Concurrency:</strong> <span>Sequential</span></li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-icon"><img src="assets/feather.svg" alt="Feather Icon"></div>
+                <h3>Static File Serving</h3>
+                <p>Serves HTML, CSS, JavaScript, images, and SVG files with automatic MIME type detection.</p>
+                <ul>
+                    <li><strong>Root Directory:</strong> <span>./html_pages</span></li>
+                    <li><strong>Error Pages:</strong> <span>403, 404, 500</span></li>
+                    <li><strong>Logging:</strong> <span>File-based</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="endpoints">
+            <h3>Available Endpoints</h3>
+            <div class="endpoint-item">
+                <span class="endpoint-method">GET</span>
+                <code class="endpoint-path">/</code>
+                <span class="endpoint-desc">Main landing page</span>
+            </div>
+            <div class="endpoint-item">
+                <span class="endpoint-method">GET</span>
+                <code class="endpoint-path">/health</code>
+                <span class="endpoint-desc">Health check endpoint for monitoring</span>
+            </div>
+        </div>
+
+        
+    </div>
+</body>
+</html>
